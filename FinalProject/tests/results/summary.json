@@ -1,9 +1,13 @@
 {
-  "executed_utc": "2026-12-12T05:06:57.827001+00:00",
+  "executed_utc": "2026-12-12T05:11:46.074234+00:00",
   "simulator": "MARS 4.5, default memory configuration, delayed branching disabled",
   "allocator_sha256": "90dbe70a86d441091bd58e33b3aeb187ea7b88bf2447a8876523f71fe0119ba2",
-  "passed": 20,
-  "total": 20,
+  "demo_sha256": {
+    "demo.asm": "27ef1c6ad4d63f9a5d074c473e431d9707f5332b32f1da0327f84846b5e3142d",
+    "demo_growth.asm": "5a659ad9cfbdfe397bbfe3b05dae7c005183f7d1d9c9a90be2b02751ce63a90a"
+  },
+  "passed": 21,
+  "total": 21,
   "tests": [
     {
       "number": 1,
@@ -159,11 +163,19 @@
     },
     {
       "number": 20,
-      "name": "standalone_demo_output",
-      "expected": "Standalone demo matches demo_expected.txt exactly (ignoring surrounding whitespace).",
+      "name": "standalone_demo.asm_output",
+      "expected": "demo.asm matches demo_expected.txt exactly (ignoring surrounding whitespace).",
       "passed": true,
       "exit_code": 0,
       "transcript": "results/20_demo_output.txt"
+    },
+    {
+      "number": 21,
+      "name": "standalone_demo_growth.asm_output",
+      "expected": "demo_growth.asm matches demo_growth_expected.txt exactly (ignoring surrounding whitespace).",
+      "passed": true,
+      "exit_code": 0,
+      "transcript": "results/21_demo_growth_output.txt"
     }
   ]
 }

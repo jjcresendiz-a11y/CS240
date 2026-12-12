@@ -1,0 +1,60 @@
+DEMO 2: Fragmentation and heap growth
+
+INPUT: heap_init(384); A=malloc(64); B=malloc(96); C=malloc(64); free(A)
+EXPECTED: [FREE 64][USED 96][USED 64][FREE 96]
+ACTUAL:
+--- HEAP ---
+0x10040000 FREE 64
+0x10040050 USED 96
+0x100400c0 USED 64
+0x10040110 FREE 96
+
+INPUT: free(B)
+EXPECTED: [FREE 176][USED 64][FREE 96]
+ACTUAL:
+--- HEAP ---
+0x10040000 FREE 176
+0x100400c0 USED 64
+0x10040110 FREE 96
+
+INPUT: D=malloc(128)
+EXPECTED: [USED 128][FREE 32][USED 64][FREE 96]
+ACTUAL:
+--- HEAP ---
+0x10040000 USED 128
+0x10040090 FREE 32
+0x100400c0 USED 64
+0x10040110 FREE 96
+CHECK PASS: D reuses A's address; sbrk total remains 384; C's data preserved
+
+INPUT: E=malloc(512)
+EXPECTED: [USED 128][FREE 32][USED 64][USED 512][FREE 592]
+EXPECTED STATS: in use=704, peak=704, malloc=5, free=2, sbrk=1408
+ACTUAL:
+--- HEAP ---
+0x10040000 USED 128
+0x10040090 FREE 32
+0x100400c0 USED 64
+0x10040110 USED 512
+0x10040320 FREE 592
+--- STATS ---
+In use: 704 bytes
+Peak: 704 bytes
+malloc: 5 calls
+free: 2 calls
+From sbrk: 1408 bytes
+
+INPUT: free(D); free(C); free(E)
+EXPECTED: [FREE 1392]; in use=0; malloc=5; free=5; zero leaks
+ACTUAL:
+--- HEAP ---
+0x10040000 FREE 1392
+--- STATS ---
+In use: 0 bytes
+Peak: 704 bytes
+malloc: 5 calls
+free: 5 calls
+From sbrk: 1408 bytes
+--- LEAK CHECK ---
+0 leak(s) found
+DEMO 2 PASS: all assertions passed

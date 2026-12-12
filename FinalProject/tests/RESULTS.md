@@ -1,8 +1,8 @@
 # Executed test results
 
-20/20 passed in MARS 4.5.
+21/21 passed in MARS 4.5.
 
-Each case executes a separate MIPS program with assertions, followed by a structural heap check. The checker validates alignment, links, physical coverage, statuses, no adjacent free blocks, and usage accounting. A failed assertion exits with code 42; assembly/runtime errors and instruction-limit exhaustion also fail the runner.
+The 19 allocator cases execute separate MIPS programs with assertions and a structural heap check. The checker validates alignment, links, physical coverage, statuses, no adjacent free blocks, and usage accounting. Both standalone demos also undergo exact-output comparisons; Demo 2 includes its own assertions. A failed assertion exits with code 42; assembly/runtime errors and instruction-limit exhaustion also fail the runner.
 
 | # | Test | Input and expected result | Actual |
 |---:|---|---|---|
@@ -25,6 +25,7 @@ Each case executes a separate MIPS program with assertions, followed by a struct
 | 17 | invalid_initial_pool | Initial pools 0 and 19 return 0 and preserve existing heap state. | [PASS](results/17_invalid_initial_pool.txt) (exit 0) |
 | 18 | name_list_statistics | Reuse succeeds; in-use 16, peak 48, 4 allocations, 3 frees, one 16-byte leak. | [PASS](results/18_name_list_statistics.txt) (exit 0) |
 | 19 | seeded_50_operations | 50 mixed operations (seed 240), invariant checks after each; final one free block and zero leaks. | [PASS](results/19_seeded_50_operations.txt) (exit 0) |
-| 20 | standalone_demo_output | Standalone demo matches demo_expected.txt exactly (ignoring surrounding whitespace). | [PASS](results/20_demo_output.txt) (exit 0) |
+| 20 | standalone_demo.asm_output | demo.asm matches demo_expected.txt exactly (ignoring surrounding whitespace). | [PASS](results/20_demo_output.txt) (exit 0) |
+| 21 | standalone_demo_growth.asm_output | demo_growth.asm matches demo_growth_expected.txt exactly (ignoring surrounding whitespace). | [PASS](results/21_demo_growth_output.txt) (exit 0) |
 
 See [machine-readable results](results/summary.json) for the source hash and UTC execution timestamp.

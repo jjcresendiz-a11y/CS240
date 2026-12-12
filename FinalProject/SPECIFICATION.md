@@ -154,7 +154,7 @@ Expected final values for that scenario:
 | Bytes requested from `sbrk` | 1,024 |
 | Leaks | 1 block of 16 bytes |
 
-A second final-demo scenario will exercise a larger allocation and reuse/coalescing behavior with a visibly different heap layout.
+A second implemented scenario (`src/demo_growth.asm`) initializes 384 bytes and allocates A=64, B=96, and C=64. Freeing A leaves two separated holes (64 and 96 bytes). Freeing B merges the first two blocks into 176 free payload bytes. A 128-byte request reuses that address and leaves a 32-byte remainder. A subsequent 512-byte request grows the arena by the minimum 1,024 bytes, bringing total arena size to 1,408 bytes and peak usage to 704 bytes. Releasing all live allocations yields one 1,392-byte free payload, five successful allocations/releases, and no leaks. The demo checks that a sentinel stored in C survives reuse and growth. See `docs/DEMONSTRATIONS.md` and the recorded output for the input/expected/actual checkpoints.
 
 ## 9. Acceptance tests
 

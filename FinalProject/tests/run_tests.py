@@ -249,26 +249,35 @@ syscall
         print(f"{'PASS' if passed else 'FAIL'} {i:02} {case['name']}", flush=True)
         if not passed:
             print(actual)
-    demo = subprocess.run([args.java, "-Djava.awt.headless=true", "-jar",
-                           str(Path(args.mars).resolve()), "nc", "sm", "ae2", "se3",
-                           "1000000", str(ROOT / "src/demo.asm")],
-                          cwd=ROOT, capture_output=True, text=True, timeout=30)
-    actual = demo.stdout + demo.stderr
-    (output / "20_demo_output.txt").write_text(actual, encoding="utf-8")
-    expected = (ROOT / "tests/demo_expected.txt").read_text(encoding="utf-8")
-    passed = demo.returncode == 0 and actual.strip() == expected.strip()
-    records.append(dict(number=20, name="standalone_demo_output",
-                        expected="Standalone demo matches demo_expected.txt exactly (ignoring surrounding whitespace).",
-                        passed=passed, exit_code=demo.returncode, transcript="results/20_demo_output.txt"))
-    print(f"{'PASS' if passed else 'FAIL'} 20 standalone_demo_output", flush=True)
+    for number, source_name, expected_name, transcript in [
+        (20, "demo.asm", "demo_expected.txt", "20_demo_output.txt"),
+        (21, "demo_growth.asm", "demo_growth_expected.txt", "21_demo_growth_output.txt"),
+    ]:
+        demo = subprocess.run([args.java, "-Djava.awt.headless=true", "-jar",
+                               str(Path(args.mars).resolve()), "nc", "sm", "ae2", "se3",
+                               "1000000", str(ROOT / "src" / source_name)],
+                              cwd=ROOT, capture_output=True, text=True, timeout=30)
+        actual = demo.stdout + demo.stderr
+        (output / transcript).write_text(actual, encoding="utf-8")
+        expected = (ROOT / "tests" / expected_name).read_text(encoding="utf-8")
+        passed = demo.returncode == 0 and actual.strip() == expected.strip()
+        records.append(dict(number=number, name=f"standalone_{source_name}_output",
+                            expected=f"{source_name} matches {expected_name} exactly (ignoring surrounding whitespace).",
+                            passed=passed, exit_code=demo.returncode, transcript=f"results/{transcript}"))
+        print(f"{'PASS' if passed else 'FAIL'} {number} standalone_{source_name}_output", flush=True)
+        if not passed:
+            print(actual)
     summary = dict(executed_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
                    simulator="MARS 4.5, default memory configuration, delayed branching disabled",
                    allocator_sha256=hashlib.sha256((ROOT / "src/allocator.asm").read_bytes()).hexdigest(),
+                   demo_sha256={name: hashlib.sha256((ROOT / "src" / name).read_bytes()).hexdigest()
+                                for name in ("demo.asm", "demo_growth.asm")},
                    passed=sum(r["passed"] for r in records), total=len(records), tests=records)
     (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     report = f"# Executed test results\n\n{summary['passed']}/{len(records)} passed in MARS 4.5.\n\n"
-    report += "Each case executes a separate MIPS program with assertions, followed by a structural heap check. "
+    report += "The 19 allocator cases execute separate MIPS programs with assertions and a structural heap check. "
     report += "The checker validates alignment, links, physical coverage, statuses, no adjacent free blocks, and usage accounting. "
+    report += "Both standalone demos also undergo exact-output comparisons; Demo 2 includes its own assertions. "
     report += "A failed assertion exits with code 42; assembly/runtime errors and instruction-limit exhaustion also fail the runner.\n\n"
     report += "| # | Test | Input and expected result | Actual |\n|---:|---|---|---|\n"
     for r in records:
