@@ -52,7 +52,7 @@ The implementation maintains these values in `.data`:
 | `bytes_in_use` | Payload bytes currently allocated |
 | `peak_bytes` | Highest value reached by `bytes_in_use` |
 | `malloc_count` | Number of successful allocation calls |
-| `free_count` | Number of release calls |
+| `free_count` | Number of successful releases (null/rejected pointers excluded) |
 | `sbrk_total` | Total bytes requested from the operating system |
 
 ## 5. Procedure interface
@@ -63,7 +63,7 @@ All procedures use the standard MIPS calling convention.
 |---|---|---|---|
 | `heap_init` | `$a0` = initial pool size | `$v0` = 1 on success, 0 on failure | Requests one pool and creates its first free block |
 | `malloc` | `$a0` = requested payload bytes | `$v0` = payload pointer, or 0 | Aligns, searches, optionally splits, and marks a block used |
-| `free` | `$a0` = payload pointer | none | Marks a block free and coalesces neighboring free blocks; `free(0)` does nothing |
+| `free` | `$a0` = payload pointer | `$v0` = 1 released, 0 null, -1 invalid/already free | Validates a pointer, marks it free, and coalesces neighbors |
 | `heap_dump` | none | none | Prints every block in address order |
 | `heap_stats` | none | none | Prints current usage, peak usage, call counts, and total `sbrk` bytes |
 | `leak_check` | none | `$v0` = number of used blocks | Prints every still-used block and its payload size |
@@ -89,7 +89,7 @@ The procedure requests `pool_size` bytes with MARS syscall 9. A successful pool 
 ### `free(ptr)`
 
 1. If `ptr` is zero, return immediately.
-2. Compute `header = ptr - 16`.
+2. Search the live block list for an exact payload pointer equal to `header + 16`; reject unrecognized or already-free pointers with -1 before dereferencing caller input.
 3. Mark the header free and subtract its payload size from `bytes_in_use`.
 4. Increment `free_count`.
 5. Merge with a free next block, if present.
@@ -171,9 +171,8 @@ Each test starts with a fresh `heap_init(1024)` unless otherwise noted.
 | 7 | `malloc(2000)` from a 1,024-byte pool | Heap grows and returns a valid pointer |
 | 8 | Write throughout a payload | Neighboring headers remain unchanged |
 | 9 | 50 mixed allocations and releases | Final usage is zero and no leaks remain |
-| 10 | Free the same pointer twice | Stretch behavior reports an error instead of corrupting the list |
+| 10 | Free the same pointer twice | Returns -1 instead of corrupting the list (implemented stretch behavior) |
 
 ## 10. Limitations
 
-The core version is intended for the MARS simulator and a bounded educational demonstration. It does not provide operating-system-level protection against arbitrary invalid pointers, concurrent access, or memory corruption. Double-free detection and `realloc` are stretch features and may be omitted from the core submission if they threaten reliability.
-
+The implementation targets MARS default memory settings with delayed branching disabled. Only this allocator may call `sbrk`, and initialization occurs once per run. Pools round up to four-byte alignment and require at least 20 bytes. Zero, negative, and overflowing allocation requests are rejected. MARS may terminate when memory is exhausted rather than returning a recoverable allocation failure. List-based validation rejects invalid and already-free pointers, including pointers removed by coalescing, but cannot identify a stale pointer once its address is reused. Concurrent access and payload buffer overflows are outside scope. Bitmap graphics, `realloc`, and alternative allocation strategies are not implemented. See `tests/RESULTS.md` for the expanded executed suite.

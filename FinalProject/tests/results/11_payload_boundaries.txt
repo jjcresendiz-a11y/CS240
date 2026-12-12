@@ -1,0 +1,16 @@
+--- HEAP ---
+0x10040000 USED 64
+0x10040050 USED 16
+0x10040070 FREE 896
+--- STATS ---
+In use: 80 bytes
+Peak: 80 bytes
+malloc: 2 calls
+free: 0 calls
+From sbrk: 1024 bytes
+--- LEAK CHECK ---
+LEAK: 64 bytes at 0x10040010
+LEAK: 16 bytes at 0x10040060
+2 leak(s) found
+ASSERTIONS PASS
+

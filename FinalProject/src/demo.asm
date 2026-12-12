@@ -1,6 +1,5 @@
 # MIPS Memory Allocator demonstration
-# In MARS, open allocator.asm and demo.asm, then assemble/run demo.asm.
-.include "allocator.asm"
+# In MARS, open demo.asm and assemble/run this file.
 .text
 .globl main
 main:
@@ -30,4 +29,5 @@ main:
     li $v0,10
     syscall
 
+.include "allocator.asm"
 

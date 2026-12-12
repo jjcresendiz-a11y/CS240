@@ -26,7 +26,7 @@ msg_used: .asciiz " USED "
 msg_free_block: .asciiz " FREE "
 msg_leaks: .asciiz "--- LEAK CHECK ---\n"
 msg_leak: .asciiz "LEAK: "
-msg_at: .asciiz " bytes at 0x"
+msg_at: .asciiz " bytes at "
 msg_found: .asciiz " leak(s) found\n"
 newline: .asciiz "\n"
 
@@ -35,15 +35,21 @@ newline: .asciiz "\n"
 
 # heap_init($a0=pool bytes) -> $v0=1 success, 0 failure
 heap_init:
-    addiu $sp,$sp,-12
+    addiu $sp,$sp,-16
     sw $ra,8($sp)
     sw $s0,4($sp)
     move $s0,$a0
     li $v0,0
-    ble $s0,HEADER_SIZE,hi_done
+    blt $s0,20,hi_done
+    li $t0,0x7ffffffc
+    bgt $s0,$t0,hi_done
+    addiu $s0,$s0,3
+    li $t0,-4
+    and $s0,$s0,$t0
+    move $a0,$s0
     li $v0,9
     syscall
-    bltz $v0,hi_done
+    bltz $v0,hi_fail
     move $t0,$v0
     sw $t0,heap_head
     sw $t0,heap_tail
@@ -58,10 +64,13 @@ heap_init:
     sw $zero,free_count
     sw $s0,sbrk_total
     li $v0,1
+    b hi_done
+hi_fail:
+    move $v0,$zero
 hi_done:
     lw $s0,4($sp)
     lw $ra,8($sp)
-    addiu $sp,$sp,12
+    addiu $sp,$sp,16
     jr $ra
 
 # malloc($a0=bytes) -> $v0=payload pointer or zero
@@ -73,7 +82,9 @@ malloc:
     sw $s2,16($sp)
     sw $s3,12($sp)
     move $s0,$a0
-    beq $s0,$zero,m_zero
+    blez $s0,m_zero
+    li $t0,0x7fffffec
+    bgt $s0,$t0,m_zero
     addiu $s0,$s0,3
     li $t0,-4
     and $s0,$s0,$t0
@@ -134,7 +145,7 @@ m_first:
 
 m_select:
     lw $t0,0($s2)
-    addiu $t1,$s0,HEADER_SIZE+MIN_PAYLOAD
+    addiu $t1,$s0,20
     blt $t0,$t1,m_mark
     addu $t2,$s2,$s0
     addiu $t2,$t2,HEADER_SIZE
@@ -184,12 +195,22 @@ m_return:
     addiu $sp,$sp,32
     jr $ra
 
-# free($a0=payload pointer); null and already-free pointers are no-ops
+# free($a0=payload pointer) -> 1 released, 0 null, -1 invalid/already free.
+# Find an exact live payload pointer before dereferencing caller input.
 free:
+    move $v0,$zero
     beq $a0,$zero,f_done
-    addiu $t0,$a0,-HEADER_SIZE
+    lw $t0,heap_head
+f_find:
+    beq $t0,$zero,f_invalid
+    addiu $t1,$t0,HEADER_SIZE
+    beq $t1,$a0,f_found
+    lw $t0,8($t0)
+    b f_find
+f_found:
     lw $t1,4($t0)
-    beq $t1,$zero,f_done
+    beq $t1,$zero,f_invalid
+    li $v0,1
     sw $zero,4($t0)
     lw $t1,bytes_in_use
     lw $t2,0($t0)
@@ -232,6 +253,9 @@ f_backward:
     b f_done
 f_back_tail:
     sw $t1,heap_tail
+    b f_done
+f_invalid:
+    li $v0,-1
 f_done:
     jr $ra
 
@@ -341,7 +365,7 @@ lc_loop:
     la $a0,msg_at
     syscall
     li $v0,34
-    move $a0,$s1
+    addiu $a0,$s1,HEADER_SIZE
     syscall
     li $v0,4
     la $a0,newline
@@ -362,5 +386,4 @@ lc_done:
     lw $ra,12($sp)
     addiu $sp,$sp,16
     jr $ra
-
 

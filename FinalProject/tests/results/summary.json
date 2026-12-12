@@ -1,0 +1,169 @@
+{
+  "executed_utc": "2026-12-12T05:06:57.827001+00:00",
+  "simulator": "MARS 4.5, default memory configuration, delayed branching disabled",
+  "allocator_sha256": "90dbe70a86d441091bd58e33b3aeb187ea7b88bf2447a8876523f71fe0119ba2",
+  "passed": 20,
+  "total": 20,
+  "tests": [
+    {
+      "number": 1,
+      "name": "zero_request",
+      "expected": "Returns 0; one free 1008-byte block; counters unchanged.",
+      "passed": true,
+      "exit_code": 0,
+      "transcript": "results/01_zero_request.txt"
+    },
+    {
+      "number": 2,
+      "name": "alignment",
+      "expected": "Request 5 has capacity 8 and a word-aligned pointer; tail capacity 984.",
+      "passed": true,
+      "exit_code": 0,
+      "transcript": "results/02_alignment.txt"
+    },
+    {
+      "number": 3,
+      "name": "null_free",
+      "expected": "free(0) returns 0; no free counted; heap unchanged.",
+      "passed": true,
+      "exit_code": 0,
+      "transcript": "results/03_null_free.txt"
+    },
+    {
+      "number": 4,
+      "name": "first_fit_reuse",
+      "expected": "New 16-byte allocation equals the first freed payload pointer.",
+      "passed": true,
+      "exit_code": 0,
+      "transcript": "results/04_first_fit_reuse.txt"
+    },
+    {
+      "number": 5,
+      "name": "both_direction_merge",
+      "expected": "Free A,C,B yields one free 1008-byte block; zero leaks.",
+      "passed": true,
+      "exit_code": 0,
+      "transcript": "results/05_both_direction_merge.txt"
+    },
+    {
+      "number": 6,
+      "name": "exact_fit",
+      "expected": "Request 1008 consumes one block with no split; in-use 1008.",
+      "passed": true,
+      "exit_code": 0,
+      "transcript": "results/06_exact_fit.txt"
+    },
+    {
+      "number": 7,
+      "name": "tiny_remainder",
+      "expected": "Request 992 consumes capacity 1008 because 16 spare bytes cannot form a block.",
+      "passed": true,
+      "exit_code": 0,
+      "transcript": "results/07_tiny_remainder.txt"
+    },
+    {
+      "number": 8,
+      "name": "minimum_split",
+      "expected": "Request 988 leaves a free block with capacity 4.",
+      "passed": true,
+      "exit_code": 0,
+      "transcript": "results/08_minimum_split.txt"
+    },
+    {
+      "number": 9,
+      "name": "growth_free_tail",
+      "expected": "Request 2000 grows total to 3040; free tail capacity 1008 remains.",
+      "passed": true,
+      "exit_code": 0,
+      "transcript": "results/09_growth_free_tail.txt"
+    },
+    {
+      "number": 10,
+      "name": "growth_used_tail",
+      "expected": "After exact-fit 1008, request 16 appends 1024 bytes; all free merges to 2032.",
+      "passed": true,
+      "exit_code": 0,
+      "transcript": "results/10_growth_used_tail.txt"
+    },
+    {
+      "number": 11,
+      "name": "payload_boundaries",
+      "expected": "Writing all 64 payload bytes preserves both headers and neighbor data sentinel.",
+      "passed": true,
+      "exit_code": 0,
+      "transcript": "results/11_payload_boundaries.txt"
+    },
+    {
+      "number": 12,
+      "name": "middle_split_tail",
+      "expected": "Splitting a freed middle block preserves tail; later growth and full cleanup remain valid.",
+      "passed": true,
+      "exit_code": 0,
+      "transcript": "results/12_middle_split_tail.txt"
+    },
+    {
+      "number": 13,
+      "name": "double_free_merged",
+      "expected": "Releasing a pointer after backward merge returns -1; counters stay at 2 frees.",
+      "passed": true,
+      "exit_code": 0,
+      "transcript": "results/13_double_free_merged.txt"
+    },
+    {
+      "number": 14,
+      "name": "invalid_pointer",
+      "expected": "Interior and arbitrary pointers return -1 without changing the live allocation.",
+      "passed": true,
+      "exit_code": 0,
+      "transcript": "results/14_invalid_pointer.txt"
+    },
+    {
+      "number": 15,
+      "name": "invalid_sizes",
+      "expected": "Negative and overflowing requests return 0 with no heap change.",
+      "passed": true,
+      "exit_code": 0,
+      "transcript": "results/15_invalid_sizes.txt"
+    },
+    {
+      "number": 16,
+      "name": "initial_pool_alignment",
+      "expected": "Pool 1025 rounds up to 1028 with capacity 1012.",
+      "passed": true,
+      "exit_code": 0,
+      "transcript": "results/16_initial_pool_alignment.txt"
+    },
+    {
+      "number": 17,
+      "name": "invalid_initial_pool",
+      "expected": "Initial pools 0 and 19 return 0 and preserve existing heap state.",
+      "passed": true,
+      "exit_code": 0,
+      "transcript": "results/17_invalid_initial_pool.txt"
+    },
+    {
+      "number": 18,
+      "name": "name_list_statistics",
+      "expected": "Reuse succeeds; in-use 16, peak 48, 4 allocations, 3 frees, one 16-byte leak.",
+      "passed": true,
+      "exit_code": 0,
+      "transcript": "results/18_name_list_statistics.txt"
+    },
+    {
+      "number": 19,
+      "name": "seeded_50_operations",
+      "expected": "50 mixed operations (seed 240), invariant checks after each; final one free block and zero leaks.",
+      "passed": true,
+      "exit_code": 0,
+      "transcript": "results/19_seeded_50_operations.txt"
+    },
+    {
+      "number": 20,
+      "name": "standalone_demo_output",
+      "expected": "Standalone demo matches demo_expected.txt exactly (ignoring surrounding whitespace).",
+      "passed": true,
+      "exit_code": 0,
+      "transcript": "results/20_demo_output.txt"
+    }
+  ]
+}
